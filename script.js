@@ -14,32 +14,37 @@ window.addEventListener("DOMContentLoaded", () => {
 
     const fetchResults = async (targetLocation) => {
 
-        let url = `https://api.weatherapi.com/v1/current.json?key=fc61c93413ef483b850152457261304&q=${targetLocation}&aqi=no`;
+    const apiKey = "62cc476c60eae560be9fae0d1ab01ce0";
 
-        let response = await fetch(url);
-        let data = await response.json();
+    const url =
+    `https://api.openweathermap.org/data/2.5/weather?q=${targetLocation}&appid=${apiKey}&units=metric`;
 
-        console.log(data);
+    const response = await fetch(url);
 
-        let locationName = data.location.name;
-        let time = data.location.localtime;
-        let temp = data.current.temp_c;
-        let condition = data.current.condition.text;
+    const data = await response.json();
 
-        updateDetails(temp, locationName, time, condition);
+    console.log(data);
+
+    const locationName = data.name;
+
+    const temp = data.main.temp;
+
+    const condition = data.weather[0].main;
+
+    const time = new Date().toLocaleString();
+
+    updateDetails(temp, locationName, time, condition);
     };
 
     function updateDetails(temp, locationName, time, condition) {
 
-        let splitDate = time.split(" ")[0];
-        let splitTime = time.split(" ")[1];
+    temperatureField.innerText = `${temp}°C`;
 
-        let currentDay = getDayName(new Date(splitDate).getDay());
+    locationField.innerText = locationName;
 
-        temperatureField.innerText = `${temp}°C`;
-        locationField.innerText = locationName;
-        dateAndTimeField.innerText = `${splitTime} - ${currentDay} ${splitDate}`;
-        conditionField.innerText = condition;
+    dateAndTimeField.innerText = time;
+
+    conditionField.innerText = condition;
     }
 
     function searchForLocation(e) {
@@ -48,33 +53,6 @@ window.addEventListener("DOMContentLoaded", () => {
         target = searchField.value;
 
         fetchResults(target);
-    }
-
-    function getDayName(number) {
-
-        switch(number) {
-
-            case 0:
-                return "Sunday";
-
-            case 1:
-                return "Monday";
-
-            case 2:
-                return "Tuesday";
-
-            case 3:
-                return "Wednesday";
-
-            case 4:
-                return "Thursday";
-
-            case 5:
-                return "Friday";
-
-            case 6:
-                return "Saturday";
-        }
     }
 
     fetchResults(target);
